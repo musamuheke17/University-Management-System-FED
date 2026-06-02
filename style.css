@@ -1,0 +1,18 @@
+body{
+    transition: background 0.5s, color 0.5s;
+
+}
+
+.dark-mode{
+    background-color: #020617;
+    color: #7fffd4; /* aquamarine */
+}
+
+button{
+    padding: 10px 20px;
+    border-radius: 5px;
+    color: #a52a2a; /* brown */
+    font-size: 16px;
+    cursor: pointer;
+    background-color: var(--white);
+}

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniAdmin | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- External Icons and Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a; /* Deep Navy Blue */
+            --accent: #3b82f6;  /* Royal Blue */
+            --accent-hover: #2563eb;
+            --bg: #f0f7ff;      /* Very Light Blue */
+            --white: #ffffff;
+            --text: #1e293b;
+            --card-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        body.dark-mode {
+            --primary: #0f172a;
+            --bg: #020617;
+            --white: #1e293b;
+            --text: #f1f5f9;
+        }
+        /* Role-based Visibility Logic */
+        [data-role="staff"] .role-admin,
+        [data-role="student"] .role-admin,
+        [data-role="student"] .role-staff {
+            display: none !important;
+        }
+        .landing-item { cursor: pointer; transition: transform 0.2s; }
+        .landing-item:hover { transform: translateY(-5px); background: var(--white); box-shadow: var(--card-shadow); }
+
+        .btn-primary { transition: all 0.2s ease; }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+        .table-header { display: flex; gap: 15px; align-items: center; justify-content: space-between; margin-bottom: 25px; }
+        .header-actions { display: flex; gap: 12px; }
+        
+        /* Print optimization */
+        @media print {
+            .sidebar, header, .btn-primary, .search-box, .btn-theme, .notifications, .landing-grid, .card:not(.id-card-preview) { display: none !important; }
+            .main-content { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+            .id-card-preview { transform: scale(1.5); margin: 50px auto; box-shadow: none; border: 1px solid #ddd; }
+            .content-section { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo" style="padding: 20px;">
+                <h2><i class="fas fa-university"></i> UniAdmin</h2>
+                <select id="roleSwitcher" class="form-control" style="width: 100%; margin-top: 10px; padding: 5px; background: rgba(255,255,255,0.1); color: white; border: none; border-radius: 5px;">
+                    <option value="admin">Admin Panel</option>
+                    <option value="staff">Staff View</option>
+                    <option value="student">Student Portal</option>
+                </select>
+            </div>
+            <ul>
+                <li class="nav-item" data-section="landing"><a href="#"><i class="fas fa-home"></i> Home</a></li>
+                <li class="nav-item active" data-section="dashboard"><a href="#"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li class="nav-item" data-section="students"><a href="#"><i class="fas fa-user-graduate"></i> Students</a></li>
+                <li class="nav-item role-staff role-admin" data-section="faculty"><a href="#"><i class="fas fa-chalkboard-teacher"></i> Faculty</a></li>
+                <li class="nav-item" data-section="courses"><a href="#"><i class="fas fa-book"></i> Courses</a></li>
+                <li class="nav-item" data-section="attendance"><a href="#"><i class="fas fa-calendar-check"></i> Attendance</a></li>
+                <li class="nav-item" data-section="timetable"><a href="#"><i class="fas fa-clock"></i> Timetable</a></li>
+                <li class="nav-item" data-section="idcard"><a href="#"><i class="fas fa-id-card"></i> ID Generator</a></li>
+                <li class="nav-item" data-section="faculty"><a href="#"><i class="fas fa-chalkboard-teacher"></i> Faculty</a></li>
+                <li class="nav-item" data-section="settings"><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="viewTitle">Dashboard Overview</h1>
+                <div class="user-profile">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="globalSearch" placeholder="Search data...">
+                    </div>
+                    <button id="themeToggle" class="btn-theme">
+                        <i class="fas fa-moon"></i> Dark Mode
+                    </button>
+                    <div class="notifications" style="margin-right: 15px; cursor: pointer;">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" style="background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; position: absolute;">3</span>
+                    </div>
+                    <span id="userName" style="font-weight: 600; color: var(--primary);">Muheke Musa</span>
+                    <img src="https://via.placeholder.com/40" alt="Profile">
+                </div>
+            </header>
+
+            <!-- Landing View -->
+            <section id="landing-section" class="content-section" style="display:none;">
+                <div class="welcome-card" style="background: linear-gradient(to right, #1e3a8a, #3b82f6); color: white; padding: 40px; border-radius: 20px; text-align: center;">
+                    <h1>Welcome to UniAdmin Digital Hub</h1>
+                    <p>Manage your university operations with real-time analytics and smart automation.</p>
+                </div>
+                <div class="landing-grid">
+                    <div class="landing-item" onclick="document.querySelector('[data-section=students]').click()"><i class="fas fa-user-plus"></i><h3>Admission</h3><p>Manage new enrollments</p></div>
+                    <div class="landing-item" onclick="document.querySelector('[data-section=timetable]').click()"><i class="fas fa-table"></i><h3>Schedules</h3><p>View class timetables</p></div>
+                    <div class="landing-item" onclick="document.querySelector('[data-section=idcard]').click()"><i class="fas fa-id-badge"></i><h3>ID Generator</h3><p>Design instant student IDs</p></div>
+                    <div class="landing-item role-admin" onclick="showToast('Salary/Payroll Management is under maintenance')"><i class="fas fa-money-check-alt"></i><h3>Payroll</h3><p>Staff salary management</p></div>
+                    <div class="landing-item" onclick="showToast('Exam Scheduling coming in next update')"><i class="fas fa-poll"></i><h3>Results</h3><p>Exam & Grading Portal</p></div>
+                    <div class="landing-item" onclick="document.querySelector('[data-section=settings]').click()"><i class="fas fa-shield-alt"></i><h3>Security</h3><p>Roles & Permissions</p></div>
+                </div>
+            </section>
+
+            <!-- Dashboard View -->
+            <section id="dashboard-section" class="content-section">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="card"><h3>Total Students</h3><p id="studentCount">4,250</p></div>
+                    <div class="card"><h3>Active Courses</h3><p id="courseCount">120</p></div>
+                    <div class="card"><h3>Faculty</h3><p id="facultyCount">310</p></div>
+                    <div class="card role-admin"><h3>Est. Revenue</h3><p id="revenueStats">$0</p></div>
+                </div>
+
+                <!-- Chart and Table Section -->
+                <div class="data-section">
+                    <div class="chart-container">
+                        <h3>Enrollment Trends</h3>
+                        <canvas id="enrollmentChart"></canvas>
+                    </div>
+                    <!-- Predictive Analysis Card -->
+                    <div class="card" style="margin-top: 20px;">
+                        <h3><i class="fas fa-brain"></i> Smart Prediction (Linear Regression)</h3>
+                        <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 15px;">Upload a CSV, select columns, and predict values.</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                            <div>
+                                <label>X-Axis (Independent):</label>
+                                <select id="xSelect" class="form-control" style="width: 100%; padding: 8px; border-radius: 4px;"></select>
+                            </div>
+                            <div>
+                                <label>Y-Axis (Dependent):</label>
+                                <select id="ySelect" class="form-control" style="width: 100%; padding: 8px; border-radius: 4px;"></select>
+                            </div>
+                        </div>
+                        <button onclick="applyColumns()" class="btn-primary" style="width: 100%; margin-bottom: 15px;">Train Model</button>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="number" id="inputX" placeholder="Enter X value" style="padding: 10px; border-radius: 5px; border: 1px solid #ddd; flex: 1;">
+                            <button onclick="predict()" class="btn-primary">Predict</button>
+                        </div>
+                        <p id="result" style="margin-top: 15px; font-weight: bold; color: var(--accent);"></p>
+                    </div>
+                    <div class="table-container">
+                        <h3><i class="fas fa-stream"></i> Live Feed</h3>
+                        <table id="studentTable"></table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Students View -->
+            <section id="students-section" class="content-section" style="display:none;">
+                <div class="table-container">
+                    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>Student Directory</h3>
+                        <div class="header-actions">
+                            <button id="printReportBtn" class="btn-primary" style="background-color: #2563eb; border:none;"><i class="fas fa-print"></i> Print Report</button>
+                            <button id="exportCsvBtn" class="btn-primary" style="background-color: #3b82f6; border:none;"><i class="fas fa-file-csv"></i> Export CSV</button>
+                            <button id="addStudentBtn" class="btn-primary role-staff role-admin" style="background-color: #1d4ed8; border:none;">Add New Student</button>
+                        </div>
+                    </div>
+                    <table id="fullStudentTable"></table>
+                </div>
+            </section>
+
+            <!-- Faculty View -->
+            <section id="faculty-section" class="content-section" style="display:none;">
+                <div class="data-section">
+                    <div class="chart-container">
+                        <canvas id="chart"></canvas>
+                    </div>
+                    <div class="card">
+                        <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2>Faculty Management</h2>
+                            <button id="addFacultyBtn" class="btn-primary" style="background-color: #1e40af; border: none; padding: 10px 20px; border-radius: 5px; color: white; cursor: pointer;">Add Faculty Member</button>
+                        </div>
+                        <table id="facultyTable"></table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Courses View -->
+            <section id="courses-section" class="content-section" style="display:none;">
+                <div class="table-container">
+                    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Course Catalog</h3>
+                        <button id="addCourseBtn" class="btn-primary" style="background-color: #1d4ed8; border: none; padding: 10px 20px; border-radius: 5px; color: white; cursor: pointer;">Create New Course</button>
+                    </div>
+                    <table id="courseTable"></table>
+                </div>
+            </section>
+
+            <!-- Attendance View -->
+            <section id="attendance-section" class="content-section" style="display:none;">
+                <div class="card">
+                    <h3>Daily Attendance Tracker</h3>
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <input type="date" class="form-control" style="padding: 10px;">
+                        <button class="btn-primary">Mark All Present</button>
+                    </div>
+                    <table id="attendanceTable">
+                        <thead><tr><th>Student ID</th><th>Name</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                            <tr><td>#STU001</td><td>John Doe</td><td><span style="color: green">Present</span></td><td><button class="btn-primary" style="padding: 5px 10px; font-size: 12px;">Toggle</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Timetable View -->
+            <section id="timetable-section" class="content-section" style="display:none;">
+                <div class="card">
+                    <h3>Academic Timetable</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="timetable" style="width: 100%; border-collapse: collapse;">
+                            <thead style="background: var(--bg);">
+                                <tr><th>Time</th><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>09:00 AM</td><td style="background: #e0f2fe;">CS101 (L1)</td><td>-</td><td style="background: #e0f2fe;">Math 202</td><td>-</td><td style="background: #e0f2fe;">Physics</td></tr>
+                                <tr><td>11:00 AM</td><td>-</td><td style="background: #fef3c7;">English Lit</td><td>-</td><td style="background: #fef3c7;">Logic</td><td>-</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ID Card View -->
+            <section id="idcard-section" class="content-section" style="display:none;">
+                <div class="card">
+                    <h3><i class="fas fa-id-card"></i> ID Card Generator</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                        <div class="id-card-preview" id="idPreview">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <div class="chip"></div>
+                                <i class="fas fa-university fa-2x"></i>
+                                <div style="font-weight: bold; color: var(--accent);">STUDENT ID</div>
+                            </div>
+                            <div>
+                                <h2 id="cardNameDisplay" style="margin: 0; font-size: 1.2rem;">Muheke Musa</h2>
+                                <p id="cardMajorDisplay" style="margin: 0; font-size: 0.8rem; opacity: 0.9;">Student</p>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem;">
+                                <span id="cardIdDisplay">ID: UMS-XXXX-XXX</span>
+                                <span>2024-2028</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group"><label>Full Name</label><input type="text" id="idName" oninput="updateIDCard()" placeholder="e.g. Muheke Musa"></div>
+                            <div class="form-group"><label>Student ID</label><input type="text" id="idNumber" oninput="updateIDCard()" placeholder="e.g. UMS-2024-001"></div>
+                            <div class="form-group"><label>Major</label><input type="text" id="idMajor" oninput="updateIDCard()" placeholder="e.g. Computer Science"></div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="window.print()" style="margin-top: 20px;"><i class="fas fa-download"></i> Print PDF</button>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="settings-section" class="content-section" style="display:none;">
+                <div class="card">
+                    <h3>System Settings</h3>
+                    <div class="settings-form">
+                        <label style="display: block; margin-bottom: 10px;">University Name</label>
+                        <input type="text" id="uniNameInput" placeholder="Enter University Name" style="padding: 10px; width: 300px; margin-bottom: 20px; border-radius: 5px; border: 1px solid #ddd;">
+                        <div style="display: flex; gap: 15px; margin-bottom: 30px;">
+                            <button class="btn-primary" onclick="saveSettings()" style="background-color: #1e3a8a; border: none; padding: 10px 20px; border-radius: 5px; color: white; cursor: pointer;">Save Changes</button>
+                            <button class="btn-primary" onclick="resetAllData()" style="background-color: #ef4444; border: none; padding: 10px 20px; border-radius: 5px; color: white; cursor: pointer;">Reset All Data</button>
+                        </div>
+                        <h3>Data Import</h3>
+                        <div class="form-group">
+                            <p style="font-size: 0.9rem; color: #64748b;">Upload a CSV file to populate student and revenue records.</p>
+                            <input type="file" id="fileInput" accept=".csv" style="margin-top: 10px; display: block;">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>Add New Student</h2>
+            <form id="addStudentForm">
+                <div class="form-group">
+                    <label for="newStudentName">Name:</label>
+                    <input type="text" id="newStudentName" required>
+                </div>
+                <div class="form-group">
+                    <label for="newStudentMajor">Major:</label>
+                    <input type="text" id="newStudentMajor" required>
+                </div>
+                <div class="form-group">
+                    <label for="newStudentGrade">Initial GPA:</label>
+                    <input type="number" step="0.1" min="0" max="4" id="newStudentGrade" placeholder="0.0 to 4.0" required>
+                </div>
+                <button type="submit" class="btn-primary">Add Student</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Faculty Modal -->
+    <div id="addFacultyModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>Add Faculty Member</h2>
+            <form id="addFacultyForm">
+                <div class="form-group">
+                    <label>Name:</label>
+                    <input type="text" id="newFacultyName" required>
+                </div>
+                <div class="form-group">
+                    <label>Department:</label>
+                    <input type="text" id="newFacultyDept" required>
+                </div>
+                <button type="submit" class="btn-primary" style="background-color: #1e40af;">Add Faculty</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Course Modal -->
+    <div id="addCourseModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>Create New Course</h2>
+            <form id="addCourseForm">
+                <div class="form-group">
+                    <label>Course Name:</label>
+                    <input type="text" id="newCourseName" required>
+                </div>
+                <div class="form-group">
+                    <label>Credit Hours:</label>
+                    <input type="number" id="newCourseCredits" required>
+                </div>
+                <button type="submit" class="btn-primary" style="background-color: #1d4ed8;">Create Course</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Action Successful!</div>
+    <script src="Unisystem.js"></script>
+</body>
+</html>
